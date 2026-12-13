@@ -1,0 +1,22 @@
+# Checks every day that the live website matches this repository and that its links work.
+# GitHub emails the owner when it fails.
+name: Live site check
+
+on:
+  schedule:
+    - cron: '41 6 * * *'
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Wait for GitHub Pages after a push
+        if: github.event_name == 'push'
+        run: sleep 90
+      - name: Compare the live site and check links
+        run: python3 .github/scripts/check_live.py
